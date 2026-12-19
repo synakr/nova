@@ -1,16 +1,36 @@
 export const dashboardMarkup = String.raw`<div class="background" id="background"></div><div class="ambient"></div>
   <div class="shell">
     <aside class="sidebar">
-      <div class="profile"><div class="avatar" aria-hidden="true"></div><strong>Space User</strong></div>
-      <div class="nav-group">
-        <div class="nav-heading"><span>Workspace</span><button class="icon-btn" aria-label="Add workspace item">+</button></div>
-        <button class="nav-item"><span class="nav-emoji">🔖</span><span class="nav-label">Bookmarks</span></button>
-        <button class="nav-item"><span class="nav-emoji">◷</span><span class="nav-label">Recent history</span></button>
-        <button class="nav-item"><span class="nav-emoji">⇩</span><span class="nav-label">Downloads</span></button>
-        <button class="nav-item"><span class="nav-emoji">▦</span><span class="nav-label">Extensions</span></button>
+      <div class="profile" id="profileCard">
+        <input class="profile-file-input" id="profileImageInput" type="file" accept="image/*" aria-label="Upload profile picture">
+        <button class="avatar-upload" id="profileImageButton" type="button" aria-label="Upload profile picture" title="Change profile picture">
+          <img class="avatar" id="profileAvatarImage" alt="Profile picture" hidden>
+          <span class="avatar-fallback" id="profileAvatarFallback" aria-hidden="true">S</span>
+          <span class="avatar-upload-hint" aria-hidden="true">＋</span>
+        </button>
+        <div class="profile-identity">
+          <div class="profile-name-row">
+            <strong id="profileDisplayName">Space User</strong>
+            <button class="profile-edit-name" id="profileEditName" type="button" aria-label="Edit profile name" title="Edit name">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+          <form class="profile-name-form" id="profileNameForm" hidden>
+            <input id="profileNameInput" type="text" maxlength="32" autocomplete="nickname" aria-label="Your name">
+          </form>
+        </div>
       </div>
       <div class="nav-group">
-        <div class="nav-heading"><span>Collections</span><button class="icon-btn" aria-label="Add collection">+</button></div>
+        <div class="nav-heading"><span>Workspace</span><button class="icon-btn" id="addWorkspaceItem" type="button" aria-label="Add workspace item">+</button></div>
+        <button class="nav-item" type="button" data-workspace-action="bookmarks"><span class="nav-emoji">🔖</span><span class="nav-label">Bookmarks</span></button>
+        <button class="nav-item" type="button" data-workspace-action="history"><span class="nav-emoji">◷</span><span class="nav-label">Recent history</span></button>
+        <button class="nav-item" type="button" data-workspace-action="downloads"><span class="nav-emoji">⇩</span><span class="nav-label">Downloads</span></button>
+        <button class="nav-item" type="button" data-workspace-action="extensions"><span class="nav-emoji">▦</span><span class="nav-label">Extensions</span></button>
+        <div id="customWorkspaceItems" class="custom-workspace-items"></div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-heading"><span>Collections</span><button class="icon-btn" id="addCollection" type="button" aria-label="Add collection">+</button></div>
+        <div id="customCollections" class="custom-workspace-items"></div>
       </div>
       <div class="sidebar-bottom">
         <button class="nav-item"><span class="nav-emoji">⚙</span><span class="nav-label">Settings</span></button>
@@ -34,7 +54,23 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
       </header>
 
       <section class="hero">
-        <div class="hero-art" aria-hidden="true">✦</div>
+        <input
+          type="file"
+          id="heroArtInput"
+          accept="image/*"
+          hidden
+        />
+
+        <button
+          class="hero-art"
+          id="heroArtButton"
+          type="button"
+          aria-label="Upload hero image"
+          title="Click to upload an image"
+        >
+          <img id="heroArtImage" alt="Custom hero image" hidden />
+          <span id="heroArtPlaceholder">✦</span>
+        </button>
         <div class="hero-copy">
           <h1>Make today count.</h1>
           <p>Your personal space to explore, focus, discover and create.</p>
@@ -65,8 +101,8 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
 
         <article class="spark-card fact-card">
           <div class="spark-card-header">
-            <div class="spark-card-label"><span class="spark-icon">💡</span> Did You Know?</div>
-            <button class="spark-refresh" id="refreshSpark" type="button">↻ New spark</button>
+            <div class="spark-card-label">Did You Know? <span class="spark-icon">💡</span></div>
+            <button class="spark-refresh" id="refreshSpark" type="button">↻</button>
           </div>
           <div class="spark-fact-text" id="dailyChallenge" aria-live="polite">Discover something interesting every day.</div>
         </article>
@@ -80,11 +116,7 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
           <div class="stat-top"><span>Tasks left</span><span>✓</span></div>
           <div class="stat-value" id="taskCount">0</div>
           <div class="stat-note" id="taskWidgetHint">Click to manage your tasks</div>
-          <div class="task-editor" id="taskEditor">
-            <div class="todo-list" id="todoList"></div>
-            <form class="todo-add" id="todoForm"><input id="todoInput" maxlength="100" placeholder="Add a task…" autocomplete="off"><button type="submit" aria-label="Add task">+</button></form>
-            <div class="task-editor-actions"><button class="task-save" type="button" id="saveTasks">Save & close</button></div>
-          </div>
+
         </article>
         <article class="stat"><div class="stat-top"><span>Quick access</span><span>⌘</span></div><div class="stat-value">—</div><div class="stat-note">Placeholder · coming soon</div></article>
         <article class="stat"><div class="stat-top"><span>Streak</span><span>✧</span></div><div class="stat-value">—</div><div class="stat-note">Placeholder · coming soon</div></article>
@@ -94,6 +126,7 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
     </main>
 
     <aside class="rightbar">
+      <div class="rightbar-sections">
       <div class="scratchpad">
         <div class="right-head">
           <h2>Scratchpad</h2>
@@ -112,6 +145,26 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
           <button id="clearScratchpad" type="button">Clear</button>
         </div>
       </div>
+      <section class="tasks-panel" aria-label="Tasks left">
+        <div class="right-head">
+          <h2>Tasks left</h2>
+          <button id="openTasksFromPanel" class="task-manage-btn" type="button">Manage</button>
+        </div>
+        <div class="right-task-list" id="rightTaskList"></div>
+        <div class="right-task-empty" id="rightTaskEmpty">You're all caught up. Add a task when you're ready.</div>
+      </section>
+      </div>
     </aside>
+  </div>
+  <div class="task-modal-backdrop" id="taskModal" hidden>
+    <section class="task-modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="task-modal-header">
+        <div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="taskModalTitle">Tasks left</h2></div>
+        <button class="task-modal-close" id="closeTasks" type="button" aria-label="Close task manager">×</button>
+      </div>
+      <div class="todo-list modal-todo-list" id="todoList"></div>
+      <form class="todo-add modal-todo-add" id="todoForm"><input id="todoInput" maxlength="100" placeholder="Add a task…" autocomplete="off"><button type="submit" aria-label="Add task">+</button></form>
+      <div class="task-modal-footer"><span id="taskModalCount">0 tasks remaining</span><button class="task-save" type="button" id="saveTasks">Save & close</button></div>
+    </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;

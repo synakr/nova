@@ -218,7 +218,7 @@
   }
 
 async function refresh() {
-  if (!app.state.settings.floatingToolbarEnabled) return;
+  if (!app.isDashboard && !app.state.settings.floatingToolbarEnabled) return;
 
   const revision = ++refreshRevision;
   const active = await app.send({ type: "GET_ACTIVE_TAB" });
@@ -602,7 +602,7 @@ async function refresh() {
   island.addEventListener("pointerdown", playGlow);
 
   function syncVisibility() {
-    island.hidden = !app.state.settings.floatingToolbarEnabled;
+    island.hidden = !(app.isDashboard || app.state.settings.floatingToolbarEnabled);
     if (!island.hidden) refresh();
     else setExpanded(false);
   }

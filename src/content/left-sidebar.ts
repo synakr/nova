@@ -1477,7 +1477,7 @@
   });
 
   function render() {
-    const enabled = app.state.settings.leftTabbarEnabled;
+    const enabled = app.isDashboard || app.state.settings.leftTabbarEnabled;
 
     edge.style.display = enabled ? "block" : "none";
 

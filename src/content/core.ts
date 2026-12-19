@@ -9,6 +9,7 @@
   (document.documentElement || document.body).appendChild(host);
 
   const shadowRoot = host.attachShadow({ mode: "open" });
+  const isDashboard = window.__browserSpaceDashboard === true || (location.protocol === "chrome-extension:" && /newtab\.html$/i.test(location.pathname));
   const state = {
     settings: {
       leftTabbarEnabled: false,
@@ -26,6 +27,7 @@
     host,
     root: shadowRoot,
     state,
+    isDashboard,
     send(message) {
       return new Promise(resolve => {
         chrome.runtime.sendMessage(message, response => {
@@ -49,7 +51,7 @@
     },
     renderHost() {
       const { leftTabbarEnabled, floatingToolbarEnabled } = state.settings;
-      host.style.display = leftTabbarEnabled || floatingToolbarEnabled ? "block" : "none";
+      host.style.display = isDashboard || leftTabbarEnabled || floatingToolbarEnabled ? "block" : "none";
     }
   };
 
