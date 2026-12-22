@@ -160,21 +160,6 @@
       transform: rotate(180deg);
     }
 
-    .bs-tab-avatar {
-      width: 30px;
-      height: 30px;
-      flex: 0 0 30px;
-      display: grid;
-      place-items: center;
-      border-radius: 11px;
-      background: linear-gradient(145deg,#ffd49b,#b56d48);
-      color: #271a17;
-      font-size: 13px;
-      font-weight: 800;
-      border: 1px solid rgba(255,255,255,.3);
-      box-shadow: 0 4px 14px rgba(0,0,0,.22);
-    }
-
     .bs-tab-search-wrap {
       height: 32px;
       display: flex;
@@ -983,7 +968,6 @@
     <nav class="bs-tab-nav">
 
       <div class="bs-tab-profile">
-        <div class="bs-tab-avatar">B</div>
         <button
           class="bs-tab-collapse"
           type="button"
@@ -1134,7 +1118,7 @@
      3. DOM REFERENCES & STATE
   ========================================= */
 
-  const $ = selector => panel.querySelector(selector);
+  const $ = (selector) => panel.querySelector(selector);
 
   const tabsList = $(".bs-tabs-list");
   const search = $(".bs-tab-search");
@@ -1162,7 +1146,7 @@
 
   function persistQuickStart() {
     chrome.storage.local.set({
-      [QUICK_START_KEY]: quickStartTabs
+      [QUICK_START_KEY]: quickStartTabs,
     });
     updateQuickOpenButton();
   }
@@ -1180,7 +1164,9 @@
 
   function isInQuickStart(url) {
     const normalized = normalizeUrl(url);
-    return Boolean(normalized && quickStartTabs.some(item => item.url === normalized));
+    return Boolean(
+      normalized && quickStartTabs.some((item) => item.url === normalized),
+    );
   }
 
   async function toggleBookmark(tab, button) {
@@ -1195,7 +1181,7 @@
         type: "TOGGLE_TAB_BOOKMARK",
         tabId: tab.id,
         url: tab.url,
-        title: tab.title
+        title: tab.title,
       });
 
       if (!result?.ok) {
@@ -1203,7 +1189,7 @@
         return;
       }
 
-      const current = latestTabs.find(item => item.id === tab.id);
+      const current = latestTabs.find((item) => item.id === tab.id);
       if (current) current.bookmarked = Boolean(result.bookmarked);
       renderTabs();
     } catch (error) {
@@ -1232,12 +1218,12 @@
     if (!url) return;
 
     if (isInQuickStart(url)) {
-      quickStartTabs = quickStartTabs.filter(item => item.url !== url);
+      quickStartTabs = quickStartTabs.filter((item) => item.url !== url);
     } else {
       quickStartTabs.push({
         url,
         title: tab.title || domainOf(url),
-        addedAt: Date.now()
+        addedAt: Date.now(),
       });
     }
 
@@ -1253,19 +1239,23 @@
     button.classList.add("is-loading");
 
     const existingUrls = new Set(
-      latestTabs.map(tab => normalizeUrl(tab.url)).filter(Boolean)
+      latestTabs.map((tab) => normalizeUrl(tab.url)).filter(Boolean),
     );
-    const pending = quickStartTabs.filter(item => !existingUrls.has(item.url));
+    const pending = quickStartTabs.filter(
+      (item) => !existingUrls.has(item.url),
+    );
 
     setOpen(false);
 
     let opened = 0;
     const results = await Promise.allSettled(
-      pending.map(item => app.send({
-        type: "CREATE_TAB",
-        url: item.url,
-        active: false
-      }))
+      pending.map((item) =>
+        app.send({
+          type: "CREATE_TAB",
+          url: item.url,
+          active: false,
+        }),
+      ),
     );
 
     results.forEach((result, index) => {
@@ -1275,7 +1265,7 @@
         console.error(
           "[Browser Space] Could not open Quick Start tab:",
           pending[index]?.url,
-          result.status === "rejected" ? result.reason : result.value?.error
+          result.status === "rejected" ? result.reason : result.value?.error,
         );
       }
     });
@@ -1289,15 +1279,15 @@
     refresh();
   }
 
-  chrome.storage.local.get(QUICK_START_KEY, result => {
+  chrome.storage.local.get(QUICK_START_KEY, (result) => {
     quickStartTabs = Array.isArray(result[QUICK_START_KEY])
-      ? result[QUICK_START_KEY]
-          .filter(item => item && normalizeUrl(item.url))
-          .map(item => ({
-            url: normalizeUrl(item.url),
-            title: String(item.title || domainOf(item.url)),
-            addedAt: Number(item.addedAt) || 0
-          }))
+      ? result[QUICK_START_KEY].filter(
+          (item) => item && normalizeUrl(item.url),
+        ).map((item) => ({
+          url: normalizeUrl(item.url),
+          title: String(item.title || domainOf(item.url)),
+          addedAt: Number(item.addedAt) || 0,
+        }))
       : [];
     quickStartReady = true;
     updateQuickOpenButton();
@@ -1316,14 +1306,11 @@
     }
   });
 
-
   /* =========================================
     TAB HOVER SOUND
   ========================================= */
 
-  const tabHoverSound = new Audio(
-    chrome.runtime.getURL("assets/tick.mp3")
-  );
+  const tabHoverSound = new Audio(chrome.runtime.getURL("assets/tick.mp3"));
 
   tabHoverSound.preload = "auto";
   tabHoverSound.volume = 0.12;
@@ -1345,7 +1332,7 @@
     }
 
     chrome.storage.local.set({
-      leftTabbarOpen: isOpen
+      leftTabbarOpen: isOpen,
     });
   }
 
@@ -1359,7 +1346,7 @@
     collapseButton.setAttribute("aria-expanded", String(!dashboardCollapsed));
     collapseButton.setAttribute(
       "aria-label",
-      dashboardCollapsed ? "Expand dashboard" : "Collapse dashboard"
+      dashboardCollapsed ? "Expand dashboard" : "Collapse dashboard",
     );
     collapseButton.title = dashboardCollapsed
       ? "Expand dashboard"
@@ -1369,7 +1356,7 @@
     if (persist) {
       dashboardStateRevision += 1;
       chrome.storage.local.set({
-        [DASHBOARD_COLLAPSED_KEY]: dashboardCollapsed
+        [DASHBOARD_COLLAPSED_KEY]: dashboardCollapsed,
       });
     }
   }
@@ -1377,7 +1364,7 @@
   // The dashboard layout is an extension-wide preference, shared by every tab.
   const initialDashboardRevision = dashboardStateRevision;
 
-  chrome.storage.local.get(DASHBOARD_COLLAPSED_KEY, result => {
+  chrome.storage.local.get(DASHBOARD_COLLAPSED_KEY, (result) => {
     if (dashboardStateRevision !== initialDashboardRevision) return;
     setDashboardCollapsed(result[DASHBOARD_COLLAPSED_KEY] === true);
   });
@@ -1385,12 +1372,10 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes[DASHBOARD_COLLAPSED_KEY]) return;
 
-    setDashboardCollapsed(
-      changes[DASHBOARD_COLLAPSED_KEY].newValue === true
-    );
+    setDashboardCollapsed(changes[DASHBOARD_COLLAPSED_KEY].newValue === true);
   });
 
-  collapseButton.addEventListener("click", event => {
+  collapseButton.addEventListener("click", (event) => {
     event.stopPropagation();
     setDashboardCollapsed(!dashboardCollapsed, true);
   });
@@ -1430,14 +1415,15 @@
     if (!pointerInside) scheduleClose();
   });
 
-  panel.addEventListener("keydown", event => {
+  panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       const openMenu = panel.querySelector(".bs-tab-more-menu:not([hidden])");
       if (openMenu) {
         openMenu.hidden = true;
         const triggerId = openMenu.dataset.triggerId;
         if (triggerId) {
-          panel.querySelector(`[data-more-id="${triggerId}"]`)
+          panel
+            .querySelector(`[data-more-id="${triggerId}"]`)
             ?.setAttribute("aria-expanded", "false");
         }
         return;
@@ -1446,32 +1432,37 @@
     }
   });
 
-  panel.addEventListener("click", event => {
-    if (event.target.closest(".bs-tab-more-wrap") ||
-        event.target.closest(".bs-tab-more-menu")) return;
-    panel.querySelectorAll(".bs-tab-more-menu").forEach(menu => {
+  panel.addEventListener("click", (event) => {
+    if (
+      event.target.closest(".bs-tab-more-wrap") ||
+      event.target.closest(".bs-tab-more-menu")
+    )
+      return;
+    panel.querySelectorAll(".bs-tab-more-menu").forEach((menu) => {
       menu.hidden = true;
       const triggerId = menu.dataset.triggerId;
       if (triggerId) {
-        panel.querySelector(`[data-more-id="${triggerId}"]`)
+        panel
+          .querySelector(`[data-more-id="${triggerId}"]`)
           ?.setAttribute("aria-expanded", "false");
       }
     });
   });
 
-  tabsList.addEventListener("scroll", () => {
-    panel.querySelectorAll(".bs-tab-more-menu").forEach(menu => {
-      menu.hidden = true;
-    });
-  }, { passive: true });
+  tabsList.addEventListener(
+    "scroll",
+    () => {
+      panel.querySelectorAll(".bs-tab-more-menu").forEach((menu) => {
+        menu.hidden = true;
+      });
+    },
+    { passive: true },
+  );
 
   panel.addEventListener("focusin", cancelClose);
 
-  panel.addEventListener("focusout", event => {
-    if (
-      !panel.contains(event.relatedTarget) &&
-      !pointerInside
-    ) {
+  panel.addEventListener("focusout", (event) => {
+    if (!panel.contains(event.relatedTarget) && !pointerInside) {
       scheduleClose();
     }
   });
@@ -1486,10 +1477,7 @@
       return;
     }
 
-    panel.classList.toggle(
-      "open",
-      Boolean(app.state.settings.leftTabbarOpen)
-    );
+    panel.classList.toggle("open", Boolean(app.state.settings.leftTabbarOpen));
   }
 
   /* =========================================
@@ -1515,15 +1503,17 @@
       image.src = tab.favIconUrl;
       image.alt = "";
 
-      image.addEventListener("error", () => {
-        icon.textContent =
-          (tab.title || "T").charAt(0).toUpperCase();
-      }, { once: true });
+      image.addEventListener(
+        "error",
+        () => {
+          icon.textContent = (tab.title || "T").charAt(0).toUpperCase();
+        },
+        { once: true },
+      );
 
       icon.appendChild(image);
     } else {
-      icon.textContent =
-        (tab.title || "T").charAt(0).toUpperCase();
+      icon.textContent = (tab.title || "T").charAt(0).toUpperCase();
     }
 
     return icon;
@@ -1554,7 +1544,7 @@
       width: "1px",
       height: "1px",
       opacity: "0",
-      pointerEvents: "none"
+      pointerEvents: "none",
     });
 
     try {
@@ -1624,12 +1614,9 @@
     copyLink.textContent = "⧉";
     copyLink.title = "Copy link";
     copyLink.dataset.defaultTitle = "Copy link";
-    copyLink.setAttribute(
-      "aria-label",
-      `Copy link for ${tab.title || "tab"}`
-    );
+    copyLink.setAttribute("aria-label", `Copy link for ${tab.title || "tab"}`);
 
-    copyLink.addEventListener("click", async event => {
+    copyLink.addEventListener("click", async (event) => {
       event.stopPropagation();
 
       const url = normalizeUrl(tab.url);
@@ -1642,7 +1629,7 @@
       showActionFeedback(
         copyLink,
         copied ? "✓" : "!",
-        copied ? "Link copied" : "Could not copy link"
+        copied ? "Link copied" : "Could not copy link",
       );
     });
 
@@ -1652,14 +1639,16 @@
     bookmark.type = "button";
     bookmark.textContent = tab.bookmarked ? "★" : "☆";
     bookmark.classList.toggle("is-bookmarked", Boolean(tab.bookmarked));
-    bookmark.title = tab.bookmarked ? "Remove Chrome bookmark" : "Add Chrome bookmark";
+    bookmark.title = tab.bookmarked
+      ? "Remove Chrome bookmark"
+      : "Add Chrome bookmark";
     bookmark.dataset.defaultTitle = bookmark.title;
     bookmark.setAttribute(
       "aria-label",
-      `${tab.bookmarked ? "Remove bookmark for" : "Bookmark"} ${tab.title || "tab"}`
+      `${tab.bookmarked ? "Remove bookmark for" : "Bookmark"} ${tab.title || "tab"}`,
     );
 
-    bookmark.addEventListener("click", event => {
+    bookmark.addEventListener("click", (event) => {
       event.stopPropagation();
       toggleBookmark(tab, bookmark);
     });
@@ -1670,17 +1659,14 @@
     remove.type = "button";
     remove.textContent = "×";
     remove.title = "Remove tab";
-    remove.setAttribute(
-      "aria-label",
-      `Remove ${tab.title || "tab"}`
-    );
+    remove.setAttribute("aria-label", `Remove ${tab.title || "tab"}`);
 
-    remove.addEventListener("click", async event => {
+    remove.addEventListener("click", async (event) => {
       event.stopPropagation();
 
       await app.send({
         type: "CLOSE_TAB",
-        tabId: tab.id
+        tabId: tab.id,
       });
 
       refresh();
@@ -1695,10 +1681,7 @@
     more.type = "button";
     more.textContent = "⋯";
     more.title = "More actions";
-    more.setAttribute(
-      "aria-label",
-      `More actions for ${tab.title || "tab"}`
-    );
+    more.setAttribute("aria-label", `More actions for ${tab.title || "tab"}`);
     more.setAttribute("aria-haspopup", "menu");
     more.setAttribute("aria-expanded", "false");
 
@@ -1712,7 +1695,7 @@
     quickStartAction.textContent = isInQuickStart(tab.url)
       ? "Remove from Quick Start"
       : "Add to Quick Start";
-    quickStartAction.addEventListener("click", event => {
+    quickStartAction.addEventListener("click", (event) => {
       event.stopPropagation();
       toggleQuickStart(tab);
       menu.hidden = true;
@@ -1741,15 +1724,16 @@
       menu.style.top = `${top}px`;
     }
 
-    more.addEventListener("click", event => {
+    more.addEventListener("click", (event) => {
       event.stopPropagation();
       const shouldOpen = menu.hidden;
 
-      panel.querySelectorAll(".bs-tab-more-menu").forEach(openMenu => {
+      panel.querySelectorAll(".bs-tab-more-menu").forEach((openMenu) => {
         openMenu.hidden = true;
         const trigger = openMenu.dataset.triggerId;
         if (trigger) {
-          panel.querySelector(`[data-more-id="${trigger}"]`)
+          panel
+            .querySelector(`[data-more-id="${trigger}"]`)
             ?.setAttribute("aria-expanded", "false");
         }
       });
@@ -1785,16 +1769,16 @@
 
       await app.send({
         type: "SWITCH_TAB",
-        tabId: tab.id
+        tabId: tab.id,
       });
     };
 
-    card.addEventListener("click", event => {
+    card.addEventListener("click", (event) => {
       if (event.target.closest("button")) return;
       activate();
     });
 
-    card.addEventListener("keydown", event => {
+    card.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         if (event.target === card || event.target === name) {
           event.preventDefault();
@@ -1819,26 +1803,24 @@
   function renderTabs() {
     const query = search.value.trim().toLowerCase();
 
-    const filtered = latestTabs.filter(tab =>
-      `${tab.title || ""} ${domainOf(tab.url)}`
-        .toLowerCase()
-        .includes(query)
+    const filtered = latestTabs.filter((tab) =>
+      `${tab.title || ""} ${domainOf(tab.url)}`.toLowerCase().includes(query),
     );
 
-    panel.querySelectorAll(".bs-tab-more-menu").forEach(menu => menu.remove());
+    panel
+      .querySelectorAll(".bs-tab-more-menu")
+      .forEach((menu) => menu.remove());
     tabsList.replaceChildren();
 
     if (!filtered.length) {
       const empty = document.createElement("div");
 
       empty.className = "bs-tab-empty";
-      empty.textContent = query
-        ? "No matching tabs."
-        : "No open tabs.";
+      empty.textContent = query ? "No matching tabs." : "No open tabs.";
 
       tabsList.appendChild(empty);
     } else {
-      filtered.forEach(tab => {
+      filtered.forEach((tab) => {
         tabsList.appendChild(createTab(tab));
       });
     }
@@ -1847,7 +1829,7 @@
     $(".tabs-value").textContent = String(latestTabs.length);
 
     // Update active tab information.
-    const active = latestTabs.find(tab => tab.active);
+    const active = latestTabs.find((tab) => tab.active);
     const activeTitle = $(".bs-tab-active-title");
     const activeDomain = $(".bs-tab-active-domain");
     const activeOpen = $(".bs-tab-active-open");
@@ -1862,15 +1844,14 @@
       if (active) {
         app.send({
           type: "SWITCH_TAB",
-          tabId: active.id
+          tabId: active.id,
         });
       }
     };
 
-    $(".bs-tab-active-icon").textContent =
-      active
-        ? (active.title || "B").charAt(0).toUpperCase()
-        : "✦";
+    $(".bs-tab-active-icon").textContent = active
+      ? (active.title || "B").charAt(0).toUpperCase()
+      : "✦";
   }
 
   /* =========================================
@@ -1919,7 +1900,7 @@
     setOpen(false);
 
     await app.send({
-      type: "CREATE_TAB"
+      type: "CREATE_TAB",
     });
   });
 
@@ -1942,245 +1923,232 @@
   app.on("tabs:refresh", refresh);
 
   // Music player controls (play/pause toggle)
-/* =========================================
+  /* =========================================
    MUSIC PLAYER
 ========================================= */
 
-const musicPlayer = $(".bs-music-player");
-const musicAudio = $(".bs-music-audio");
-const musicFolderInput = $(".bs-music-folder-input");
+  const musicPlayer = $(".bs-music-player");
+  const musicAudio = $(".bs-music-audio");
+  const musicFolderInput = $(".bs-music-folder-input");
 
-const musicTitle = $(".bs-music-title");
-const musicArtist = $(".bs-music-artist");
-const musicPlay = $(".bs-music-play");
-const musicSeek = $(".bs-music-seek");
-const musicProgress = $(".bs-music-progress-fill");
-const musicTime = $(".bs-music-time");
+  const musicTitle = $(".bs-music-title");
+  const musicArtist = $(".bs-music-artist");
+  const musicPlay = $(".bs-music-play");
+  const musicSeek = $(".bs-music-seek");
+  const musicProgress = $(".bs-music-progress-fill");
+  const musicTime = $(".bs-music-time");
 
-const musicPrev = $(".bs-music-prev");
-const musicNext = $(".bs-music-next");
-const musicMore = $(".bs-music-more");
-const musicShuffle = $(".bs-music-shuffle");
-const musicRepeat = $(".bs-music-repeat");
+  const musicPrev = $(".bs-music-prev");
+  const musicNext = $(".bs-music-next");
+  const musicMore = $(".bs-music-more");
+  const musicShuffle = $(".bs-music-shuffle");
+  const musicRepeat = $(".bs-music-repeat");
 
-let musicTracks = [];
-let musicIndex = 0;
-let musicShuffleEnabled = false;
-let musicRepeatEnabled = false;
-let currentObjectUrl = null;
+  let musicTracks = [];
+  let musicIndex = 0;
+  let musicShuffleEnabled = false;
+  let musicRepeatEnabled = false;
+  let currentObjectUrl = null;
 
-const supportedAudio = /\.(mp3|wav|ogg|flac|m4a|aac|opus|webm)$/i;
+  const supportedAudio = /\.(mp3|wav|ogg|flac|m4a|aac|opus|webm)$/i;
 
-function formatMusicTime(seconds) {
-  if (!Number.isFinite(seconds)) return "0:00";
+  function formatMusicTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
 
-  const minutes = Math.floor(seconds / 60);
-  const remaining = Math.floor(seconds % 60);
+    const minutes = Math.floor(seconds / 60);
+    const remaining = Math.floor(seconds % 60);
 
-  return `${minutes}:${String(remaining).padStart(2, "0")}`;
-}
-
-function updateMusicProgress() {
-  const duration = musicAudio.duration || 0;
-  const current = musicAudio.currentTime || 0;
-
-  musicSeek.max = duration || 100;
-  musicSeek.value = current;
-
-  const percentage = duration
-    ? (current / duration) * 100
-    : 0;
-
-  musicProgress.style.width = `${percentage}%`;
-
-  musicTime.textContent =
-    `${formatMusicTime(current)} / ${formatMusicTime(duration)}`;
-}
-
-function updateMusicButton() {
-  musicPlay.textContent = musicAudio.paused ? "▶" : "Ⅱ";
-  musicPlay.title = musicAudio.paused ? "Play" : "Pause";
-}
-
-function loadMusicTrack(index, autoplay = true) {
-  if (!musicTracks.length) return;
-
-  musicIndex = (index + musicTracks.length) % musicTracks.length;
-
-  const track = musicTracks[musicIndex];
-
-  if (currentObjectUrl) {
-    URL.revokeObjectURL(currentObjectUrl);
+    return `${minutes}:${String(remaining).padStart(2, "0")}`;
   }
 
-  currentObjectUrl = URL.createObjectURL(track.file);
-  musicAudio.src = currentObjectUrl;
+  function updateMusicProgress() {
+    const duration = musicAudio.duration || 0;
+    const current = musicAudio.currentTime || 0;
 
-  musicTitle.textContent = track.name;
-  musicArtist.textContent =
-    `${musicIndex + 1} of ${musicTracks.length} tracks`;
+    musicSeek.max = duration || 100;
+    musicSeek.value = current;
 
-  musicAudio.load();
+    const percentage = duration ? (current / duration) * 100 : 0;
 
-  if (autoplay) {
-    musicAudio.play().catch(error => {
-      console.warn("[Browser Space] Playback failed:", error);
-    });
+    musicProgress.style.width = `${percentage}%`;
+
+    musicTime.textContent = `${formatMusicTime(current)} / ${formatMusicTime(duration)}`;
   }
 
-  updateMusicButton();
-}
-
-function playNextTrack() {
-  if (!musicTracks.length) return;
-
-  if (musicShuffleEnabled && musicTracks.length > 1) {
-    let nextIndex;
-
-    do {
-      nextIndex = Math.floor(Math.random() * musicTracks.length);
-    } while (nextIndex === musicIndex);
-
-    loadMusicTrack(nextIndex);
-    return;
+  function updateMusicButton() {
+    musicPlay.textContent = musicAudio.paused ? "▶" : "Ⅱ";
+    musicPlay.title = musicAudio.paused ? "Play" : "Pause";
   }
 
-  loadMusicTrack(musicIndex + 1);
-}
+  function loadMusicTrack(index, autoplay = true) {
+    if (!musicTracks.length) return;
 
-function playPreviousTrack() {
-  if (!musicTracks.length) return;
+    musicIndex = (index + musicTracks.length) % musicTracks.length;
 
-  // Restart current track if it has played for more than 3 seconds.
-  if (musicAudio.currentTime > 3) {
-    musicAudio.currentTime = 0;
-    return;
-  }
+    const track = musicTracks[musicIndex];
 
-  loadMusicTrack(musicIndex - 1);
-}
-
-// Choose folder
-musicMore.addEventListener("click", () => {
-  musicFolderInput.click();
-});
-
-// Read selected folder
-musicFolderInput.addEventListener("change", event => {
-  const files = [...event.target.files]
-    .filter(file => supportedAudio.test(file.name))
-    .sort((a, b) =>
-      a.webkitRelativePath.localeCompare(
-        b.webkitRelativePath,
-        undefined,
-        { numeric: true, sensitivity: "base" }
-      )
-    );
-
-  if (!files.length) {
-    musicTitle.textContent = "No audio files found";
-    musicArtist.textContent = "Choose another folder";
-    return;
-  }
-
-  // Stop previous playback and release its URL.
-  musicAudio.pause();
-
-  if (currentObjectUrl) {
-    URL.revokeObjectURL(currentObjectUrl);
-    currentObjectUrl = null;
-  }
-
-  musicTracks = files.map(file => ({
-    file,
-    name: file.name.replace(/\.[^.]+$/, "")
-  }));
-
-  musicIndex = 0;
-
-  loadMusicTrack(0);
-
-  console.info(
-    `[Browser Space] Loaded ${musicTracks.length} music tracks`
-  );
-
-  // Allow selecting the same folder again.
-  event.target.value = "";
-});
-
-// Play / pause
-musicPlay.addEventListener("click", async () => {
-  if (!musicTracks.length) {
-    musicFolderInput.click();
-    return;
-  }
-
-  if (musicAudio.paused) {
-    try {
-      await musicAudio.play();
-    } catch (error) {
-      console.error("[Browser Space] Playback failed:", error);
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
     }
-  } else {
+
+    currentObjectUrl = URL.createObjectURL(track.file);
+    musicAudio.src = currentObjectUrl;
+
+    musicTitle.textContent = track.name;
+    musicArtist.textContent = `${musicIndex + 1} of ${musicTracks.length} tracks`;
+
+    musicAudio.load();
+
+    if (autoplay) {
+      musicAudio.play().catch((error) => {
+        console.warn("[Browser Space] Playback failed:", error);
+      });
+    }
+
+    updateMusicButton();
+  }
+
+  function playNextTrack() {
+    if (!musicTracks.length) return;
+
+    if (musicShuffleEnabled && musicTracks.length > 1) {
+      let nextIndex;
+
+      do {
+        nextIndex = Math.floor(Math.random() * musicTracks.length);
+      } while (nextIndex === musicIndex);
+
+      loadMusicTrack(nextIndex);
+      return;
+    }
+
+    loadMusicTrack(musicIndex + 1);
+  }
+
+  function playPreviousTrack() {
+    if (!musicTracks.length) return;
+
+    // Restart current track if it has played for more than 3 seconds.
+    if (musicAudio.currentTime > 3) {
+      musicAudio.currentTime = 0;
+      return;
+    }
+
+    loadMusicTrack(musicIndex - 1);
+  }
+
+  // Choose folder
+  musicMore.addEventListener("click", () => {
+    musicFolderInput.click();
+  });
+
+  // Read selected folder
+  musicFolderInput.addEventListener("change", (event) => {
+    const files = [...event.target.files]
+      .filter((file) => supportedAudio.test(file.name))
+      .sort((a, b) =>
+        a.webkitRelativePath.localeCompare(b.webkitRelativePath, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      );
+
+    if (!files.length) {
+      musicTitle.textContent = "No audio files found";
+      musicArtist.textContent = "Choose another folder";
+      return;
+    }
+
+    // Stop previous playback and release its URL.
     musicAudio.pause();
-  }
 
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+
+    musicTracks = files.map((file) => ({
+      file,
+      name: file.name.replace(/\.[^.]+$/, ""),
+    }));
+
+    musicIndex = 0;
+
+    loadMusicTrack(0);
+
+    console.info(`[Browser Space] Loaded ${musicTracks.length} music tracks`);
+
+    // Allow selecting the same folder again.
+    event.target.value = "";
+  });
+
+  // Play / pause
+  musicPlay.addEventListener("click", async () => {
+    if (!musicTracks.length) {
+      musicFolderInput.click();
+      return;
+    }
+
+    if (musicAudio.paused) {
+      try {
+        await musicAudio.play();
+      } catch (error) {
+        console.error("[Browser Space] Playback failed:", error);
+      }
+    } else {
+      musicAudio.pause();
+    }
+
+    updateMusicButton();
+  });
+
+  // Previous / next
+  musicPrev.addEventListener("click", playPreviousTrack);
+  musicNext.addEventListener("click", playNextTrack);
+
+  // Seek
+  musicSeek.addEventListener("input", () => {
+    if (!Number.isFinite(musicAudio.duration)) return;
+
+    musicAudio.currentTime = Number(musicSeek.value);
+    updateMusicProgress();
+  });
+
+  // Shuffle
+  musicShuffle.addEventListener("click", () => {
+    musicShuffleEnabled = !musicShuffleEnabled;
+
+    musicShuffle.classList.toggle("active", musicShuffleEnabled);
+  });
+
+  // Repeat
+  musicRepeat.addEventListener("click", () => {
+    musicRepeatEnabled = !musicRepeatEnabled;
+
+    musicRepeat.classList.toggle("active", musicRepeatEnabled);
+  });
+
+  // Playback progress
+  musicAudio.addEventListener("timeupdate", updateMusicProgress);
+  musicAudio.addEventListener("loadedmetadata", updateMusicProgress);
+
+  musicAudio.addEventListener("play", updateMusicButton);
+  musicAudio.addEventListener("pause", updateMusicButton);
+
+  // Track ended
+  musicAudio.addEventListener("ended", () => {
+    if (musicRepeatEnabled) {
+      musicAudio.currentTime = 0;
+      musicAudio.play();
+    } else {
+      playNextTrack();
+    }
+  });
+
+  // Initial state
   updateMusicButton();
-});
-
-// Previous / next
-musicPrev.addEventListener("click", playPreviousTrack);
-musicNext.addEventListener("click", playNextTrack);
-
-// Seek
-musicSeek.addEventListener("input", () => {
-  if (!Number.isFinite(musicAudio.duration)) return;
-
-  musicAudio.currentTime = Number(musicSeek.value);
   updateMusicProgress();
-});
-
-// Shuffle
-musicShuffle.addEventListener("click", () => {
-  musicShuffleEnabled = !musicShuffleEnabled;
-
-  musicShuffle.classList.toggle(
-    "active",
-    musicShuffleEnabled
-  );
-});
-
-// Repeat
-musicRepeat.addEventListener("click", () => {
-  musicRepeatEnabled = !musicRepeatEnabled;
-
-  musicRepeat.classList.toggle(
-    "active",
-    musicRepeatEnabled
-  );
-});
-
-// Playback progress
-musicAudio.addEventListener("timeupdate", updateMusicProgress);
-musicAudio.addEventListener("loadedmetadata", updateMusicProgress);
-
-musicAudio.addEventListener("play", updateMusicButton);
-musicAudio.addEventListener("pause", updateMusicButton);
-
-// Track ended
-musicAudio.addEventListener("ended", () => {
-  if (musicRepeatEnabled) {
-    musicAudio.currentTime = 0;
-    musicAudio.play();
-  } else {
-    playNextTrack();
-  }
-});
-
-// Initial state
-updateMusicButton();
-updateMusicProgress();
-musicPlayButton = $(".bs-music-play");
+  musicPlayButton = $(".bs-music-play");
 
   let musicPlaying = false;
 
@@ -2190,5 +2158,4 @@ musicPlayButton = $(".bs-music-play");
     musicPlayButton.textContent = musicPlaying ? "Ⅱ" : "▶";
     musicPlayButton.title = musicPlaying ? "Pause" : "Play";
   });
-
 })();

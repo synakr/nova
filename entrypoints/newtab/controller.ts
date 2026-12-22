@@ -50,10 +50,6 @@
   const profileNameForm = $("#profileNameForm");
   const profileNameInput = $("#profileNameInput");
   const profileEditName = $("#profileEditName");
-  const profileImageInput = $("#profileImageInput");
-  const profileImageButton = $("#profileImageButton");
-  const profileAvatarImage = $("#profileAvatarImage");
-  const profileAvatarFallback = $("#profileAvatarFallback");
 
   function renderProfileName(value) {
     const name =
@@ -62,7 +58,6 @@
         .slice(0, 32) || "Space User";
 
     profileName.textContent = name;
-    profileAvatarFallback.textContent = name.charAt(0).toUpperCase();
   }
 
   renderProfileName(store.get("space.profileName", "Space User"));
@@ -70,7 +65,6 @@
   profileEditName.addEventListener("click", () => {
     profileNameInput.value = profileName.textContent;
     profileNameForm.hidden = false;
-    profileName.hidden = true;
     profileEditName.hidden = true;
     profileNameInput.focus();
     profileNameInput.select();
@@ -85,7 +79,6 @@
     }
 
     profileNameForm.hidden = true;
-    profileName.hidden = false;
     profileEditName.hidden = false;
   }
 
@@ -102,84 +95,6 @@
     if (!profileNameForm.hidden) finishProfileName(true);
   });
 
-  function renderProfileImage(dataUrl) {
-    if (dataUrl) {
-      profileAvatarImage.src = dataUrl;
-      profileAvatarImage.hidden = false;
-      profileAvatarFallback.hidden = true;
-    } else {
-      profileAvatarImage.removeAttribute("src");
-      profileAvatarImage.hidden = true;
-      profileAvatarFallback.hidden = false;
-    }
-  }
-
-  renderProfileImage(store.get("space.profileImage", ""));
-
-  profileImageButton.addEventListener("click", () => {
-    profileImageInput.click();
-  });
-
-  profileImageInput.addEventListener("change", () => {
-    const file = profileImageInput.files && profileImageInput.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast("Please choose an image file");
-      profileImageInput.value = "";
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const image = new Image();
-
-      image.onload = () => {
-        const maxSide = 480;
-
-        const scale = Math.min(
-          1,
-          maxSide / Math.max(image.naturalWidth, image.naturalHeight),
-        );
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          toast("Couldn't process that image");
-          return;
-        }
-
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-        const compactImage = canvas.toDataURL("image/jpeg", 0.82);
-
-        try {
-          store.set("space.profileImage", compactImage);
-          renderProfileImage(compactImage);
-          toast("Profile picture updated");
-        } catch {
-          toast("Image is too large to save");
-        }
-
-        profileImageInput.value = "";
-      };
-
-      image.onerror = () => toast("Couldn't load that image");
-      image.src = String(reader.result || "");
-    };
-
-    reader.onerror = () => toast("Couldn't read that image");
-    reader.readAsDataURL(file);
-  });
-
   // ==========================================
   // HERO IMAGE UPLOAD
   // ==========================================
@@ -190,7 +105,7 @@
   const heroArtPlaceholder = $("#heroArtPlaceholder");
 
   function renderHeroImage(dataUrl) {
-    if (dataUrl) {
+    if (typeof dataUrl === "string" && dataUrl) {
       heroArtImage.src = dataUrl;
       heroArtImage.hidden = false;
       heroArtPlaceholder.hidden = true;
@@ -200,6 +115,12 @@
       heroArtPlaceholder.hidden = false;
     }
   }
+
+  heroArtImage.addEventListener("error", () => {
+    heroArtImage.removeAttribute("src");
+    heroArtImage.hidden = true;
+    heroArtPlaceholder.hidden = false;
+  });
 
   // Restore previously uploaded image.
   renderHeroImage(store.get("space.heroImage", ""));
@@ -582,6 +503,7 @@
         history: "chrome://history/",
         downloads: "chrome://downloads/",
         extensions: "chrome://extensions/",
+        settings: "chrome://settings/",
       };
 
       const page = pages[button.dataset.workspaceAction];

@@ -1,25 +1,6 @@
 export const dashboardMarkup = String.raw`<div class="background" id="background"></div><div class="ambient"></div>
   <div class="shell">
     <aside class="sidebar">
-      <div class="profile" id="profileCard">
-        <input class="profile-file-input" id="profileImageInput" type="file" accept="image/*" aria-label="Upload profile picture">
-        <button class="avatar-upload" id="profileImageButton" type="button" aria-label="Upload profile picture" title="Change profile picture">
-          <img class="avatar" id="profileAvatarImage" alt="Profile picture" hidden>
-          <span class="avatar-fallback" id="profileAvatarFallback" aria-hidden="true">S</span>
-          <span class="avatar-upload-hint" aria-hidden="true">＋</span>
-        </button>
-        <div class="profile-identity">
-          <div class="profile-name-row">
-            <strong id="profileDisplayName">Space User</strong>
-            <button class="profile-edit-name" id="profileEditName" type="button" aria-label="Edit profile name" title="Edit name">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-            </button>
-          </div>
-          <form class="profile-name-form" id="profileNameForm" hidden>
-            <input id="profileNameInput" type="text" maxlength="32" autocomplete="nickname" aria-label="Your name">
-          </form>
-        </div>
-      </div>
       <div class="nav-group">
         <div class="nav-heading"><span>Workspace</span><button class="icon-btn" id="addWorkspaceItem" type="button" aria-label="Add workspace item">+</button></div>
         <button class="nav-item" type="button" data-workspace-action="bookmarks"><span class="nav-emoji">🔖</span><span class="nav-label">Bookmarks</span></button>
@@ -33,7 +14,7 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
         <div id="customCollections" class="custom-workspace-items"></div>
       </div>
       <div class="sidebar-bottom">
-        <button class="nav-item"><span class="nav-emoji">⚙</span><span class="nav-label">Settings</span></button>
+        <button class="nav-item" type="button" data-workspace-action="settings"><span class="nav-emoji">⚙</span><span class="nav-label">Settings</span></button>
       </div>
     </aside>
 
@@ -72,7 +53,12 @@ export const dashboardMarkup = String.raw`<div class="background" id="background
           <span id="heroArtPlaceholder">✦</span>
         </button>
         <div class="hero-copy">
-          <h1>Make today count.</h1>
+          <h1><span id="profileDisplayName">Space User</span>, Make today count.<button class="profile-edit-name" id="profileEditName" type="button" aria-label="Edit profile name" title="Edit name">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          </button></h1>
+          <form class="profile-name-form" id="profileNameForm" hidden>
+            <input id="profileNameInput" type="text" maxlength="32" autocomplete="nickname" aria-label="Your name">
+          </form>
           <p>Your personal space to explore, focus, discover and create.</p>
           <form class="hero-search" id="heroSearchForm" role="search">
             <label class="sr-only" for="searchEngine">Search engine</label>
