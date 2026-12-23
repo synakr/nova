@@ -5,17 +5,22 @@
 
   const host = document.createElement("div");
   host.id = "browser-space-ui-host";
-  host.style.cssText = "position:fixed;inset:0 auto 0 0;width:0;height:0;z-index:2147483647;pointer-events:none;";
+  host.style.cssText =
+    "position:fixed;inset:0 auto 0 0;width:0;height:0;z-index:2147483647;pointer-events:none;";
   (document.documentElement || document.body).appendChild(host);
 
   const shadowRoot = host.attachShadow({ mode: "open" });
-  const isDashboard = window.__browserSpaceDashboard === true || (location.protocol === "chrome-extension:" && /newtab\.html$/i.test(location.pathname));
+  const isDashboard =
+    window.__browserSpaceDashboard === true ||
+    (location.protocol === "chrome-extension:" &&
+      /newtab\.html$/i.test(location.pathname));
   const state = {
     settings: {
       leftTabbarEnabled: false,
       floatingToolbarEnabled: false,
-      leftTabbarOpen: false
-    }
+      leftTabbarOpen: false,
+      dynamicIslandInteractionMode: "hover",
+    },
   };
   const listeners = new Map();
 
@@ -29,12 +34,17 @@
     state,
     isDashboard,
     send(message) {
-      return new Promise(resolve => {
-        chrome.runtime.sendMessage(message, response => {
+      return new Promise((resolve) => {
+        chrome.runtime.sendMessage(message, (response) => {
           if (chrome.runtime.lastError) {
             resolve({ ok: false, error: chrome.runtime.lastError.message });
           } else {
-            resolve(response || { ok: false, error: "No response from background service." });
+            resolve(
+              response || {
+                ok: false,
+                error: "No response from background service.",
+              },
+            );
           }
         });
       });
@@ -51,13 +61,16 @@
     },
     renderHost() {
       const { leftTabbarEnabled, floatingToolbarEnabled } = state.settings;
-      host.style.display = isDashboard || leftTabbarEnabled || floatingToolbarEnabled ? "block" : "none";
-    }
+      host.style.display =
+        isDashboard || leftTabbarEnabled || floatingToolbarEnabled
+          ? "block"
+          : "none";
+    },
   };
 
   window.BrowserSpaceUI = api;
 
-  chrome.storage.local.get(state.settings, stored => {
+  chrome.storage.local.get(state.settings, (stored) => {
     Object.assign(state.settings, stored);
     api.renderHost();
     emit("ready", state.settings);
@@ -78,22 +91,32 @@
     }
   });
 
-  chrome.runtime.onMessage.addListener(message => {
+  chrome.runtime.onMessage.addListener((message) => {
     if (message?.type === "REFRESH_TABBAR") emit("tabs:refresh");
     if (message?.type === "REFRESH_TOOLBAR") emit("island:refresh");
   });
 
   function getMediaElements() {
     return [...document.querySelectorAll("video, audio")]
-      .filter(media => Number.isFinite(media.duration) || media.readyState > 0)
-      .sort((a, b) => Number(b === document.querySelector("video")) - Number(a === document.querySelector("video")));
+      .filter(
+        (media) => Number.isFinite(media.duration) || media.readyState > 0,
+      )
+      .sort(
+        (a, b) =>
+          Number(b === document.querySelector("video")) -
+          Number(a === document.querySelector("video")),
+      );
   }
 
   function mediaState() {
-    const media = getMediaElements().find(item => !item.paused && !item.ended) || getMediaElements()[0];
+    const media =
+      getMediaElements().find((item) => !item.paused && !item.ended) ||
+      getMediaElements()[0];
     const metadata = navigator.mediaSession?.metadata;
     const title = metadata?.title || document.title || "Media";
-    const artist = metadata?.artist || new URL(location.href).hostname.replace(/^www\\./, "");
+    const artist =
+      metadata?.artist ||
+      new URL(location.href).hostname.replace(/^www\\./, "");
     const artwork = metadata?.artwork?.slice(-1)[0]?.src || "";
     return {
       ok: true,
@@ -105,13 +128,19 @@
       currentTime: media?.currentTime || 0,
       duration: Number.isFinite(media?.duration) ? media.duration : 0,
       site: location.hostname,
-      url: location.href
+      url: location.href,
     };
   }
 
   async function controlMedia(action) {
-    const media = getMediaElements().find(item => !item.paused && !item.ended) || getMediaElements()[0];
-    if (!media) return { ok: false, error: "No controllable audio or video was found in this tab." };
+    const media =
+      getMediaElements().find((item) => !item.paused && !item.ended) ||
+      getMediaElements()[0];
+    if (!media)
+      return {
+        ok: false,
+        error: "No controllable audio or video was found in this tab.",
+      };
 
     try {
       if (action === "play" || action === "toggle") {
@@ -122,22 +151,44 @@
       } else if (action === "seek-back") {
         media.currentTime = Math.max(0, media.currentTime - 10);
       } else if (action === "seek-forward") {
-        media.currentTime = Math.min(media.duration || Infinity, media.currentTime + 10);
+        media.currentTime = Math.min(
+          media.duration || Infinity,
+          media.currentTime + 10,
+        );
       } else if (action === "previous" || action === "next") {
-        const selectors = action === "next"
-          ? ["button.ytp-next-button", ".ytp-next-button", "[data-testid='control-button-skip-forward']"]
-          : ["button.ytp-prev-button", ".ytp-prev-button", "[data-testid='control-button-skip-back']"];
-        const pageControl = selectors.map(selector => document.querySelector(selector)).find(Boolean);
+        const selectors =
+          action === "next"
+            ? [
+                "button.ytp-next-button",
+                ".ytp-next-button",
+                "[data-testid='control-button-skip-forward']",
+              ]
+            : [
+                "button.ytp-prev-button",
+                ".ytp-prev-button",
+                "[data-testid='control-button-skip-back']",
+              ];
+        const pageControl = selectors
+          .map((selector) => document.querySelector(selector))
+          .find(Boolean);
         if (pageControl) pageControl.click();
-        else if (action === "previous" && media.currentTime > 5) media.currentTime = 0;
-        else if (action === "next") media.currentTime = Math.min(media.duration || Infinity, media.currentTime + 10);
+        else if (action === "previous" && media.currentTime > 5)
+          media.currentTime = 0;
+        else if (action === "next")
+          media.currentTime = Math.min(
+            media.duration || Infinity,
+            media.currentTime + 10,
+          );
         else media.currentTime = 0;
       } else {
         return { ok: false, error: "Unsupported media action." };
       }
       return mediaState();
     } catch (error) {
-      return { ok: false, error: error?.message || "The media action was blocked by the page." };
+      return {
+        ok: false,
+        error: error?.message || "The media action was blocked by the page.",
+      };
     }
   }
 
@@ -148,5 +199,4 @@
     else controlMedia(action).then(sendResponse);
     return true;
   });
-
 })();

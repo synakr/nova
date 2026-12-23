@@ -726,3 +726,6 @@
   // Background rotation controls are available
   // from the Customize dropdown.
 })();
+
+// Mark this side-effect-only script as an ES module for TypeScript.
+export {};

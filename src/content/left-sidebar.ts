@@ -32,10 +32,8 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       transition:
-        width 260ms cubic-bezier(.2,.85,.2,1),
-        grid-template-columns 260ms cubic-bezier(.2,.85,.2,1),
-        transform 330ms cubic-bezier(.2,.85,.2,1),
-        opacity 250ms ease;
+        transform 280ms cubic-bezier(.2,.85,.2,1),
+        opacity 220ms ease;
       overflow: hidden;
       color: #f5f6fa;
       background:
@@ -56,8 +54,8 @@
         0 28px 90px rgba(0,0,0,.45),
         inset 0 1px rgba(255,255,255,.22),
         inset 0 -1px rgba(255,255,255,.05);
-      -webkit-backdrop-filter: blur(38px) saturate(180%);
-      backdrop-filter: blur(38px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
       font-family:
         -apple-system,
         BlinkMacSystemFont,
@@ -67,6 +65,7 @@
       transform: translateX(calc(-100% - 28px));
       opacity: .7;
       contain: layout paint;
+      backface-visibility: hidden;
     }
 
     .bs-tab-panel.open {

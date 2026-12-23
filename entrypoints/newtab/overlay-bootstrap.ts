@@ -19,3 +19,6 @@
     }
   })();
 })();
+
+// Mark this side-effect-only script as an ES module for TypeScript.
+export {};
