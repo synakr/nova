@@ -94,6 +94,7 @@
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type === "REFRESH_TABBAR") emit("tabs:refresh");
     if (message?.type === "REFRESH_TOOLBAR") emit("island:refresh");
+    if (message?.type === "DOWNLOAD_ACTIVITY") emit("island:download", message.download);
   });
 
   function getMediaElements() {

@@ -27,13 +27,15 @@
       position: fixed;
       z-index: 2147483646;
       inset: 12px auto 12px 12px;
-      width: min(425px, calc(100vw - 28px));
+      width: min(480px, calc(100vw - 28px));
       max-height: calc(100vh - 24px);
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
       transition:
-        transform 280ms cubic-bezier(.2,.85,.2,1),
-        opacity 220ms ease;
+        width 260ms cubic-bezier(.2,.85,.2,1),
+        grid-template-columns 260ms cubic-bezier(.2,.85,.2,1),
+        transform 330ms cubic-bezier(.2,.85,.2,1),
+        opacity 250ms ease;
       overflow: hidden;
       color: #f5f6fa;
       background:
@@ -54,8 +56,8 @@
         0 28px 90px rgba(0,0,0,.45),
         inset 0 1px rgba(255,255,255,.22),
         inset 0 -1px rgba(255,255,255,.05);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
-      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(38px) saturate(180%);
+      backdrop-filter: blur(38px) saturate(180%);
       font-family:
         -apple-system,
         BlinkMacSystemFont,
@@ -65,7 +67,6 @@
       transform: translateX(calc(-100% - 28px));
       opacity: .7;
       contain: layout paint;
-      backface-visibility: hidden;
     }
 
     .bs-tab-panel.open {
@@ -120,7 +121,7 @@
     .bs-tab-nav {
       display: flex;
       flex-direction: column;
-      padding: 20px 12px 15px;
+      padding: 12px 9px 11px;
       background: rgba(8,11,18,.22);
       border-right: 1px solid rgba(255,255,255,.1);
     }
@@ -128,9 +129,10 @@
     .bs-tab-profile {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 3px 3px 18px;
+      justify-content: flex-end;
+      gap: 5px;
+      padding: 0;
+      margin: 0;
       min-width: 0;
     }
 
@@ -189,11 +191,11 @@
     .bs-tabs-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       overflow: auto;
       min-height: 0;
       flex: 1;
-      padding: 0 1px 8px;
+      padding: 0 0 7px;
       scrollbar-width: thin;
       scrollbar-color: #657086 transparent;
     }
@@ -201,16 +203,16 @@
     .bs-tab-card {
       display: flex;
       align-items: center;
-      gap: 7px;
-      min-height: 38px;
-      padding: 7px 7px;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 6px;
       border: 1px solid transparent;
       border-radius: 10px;
       background: transparent;
       color: #e9edf6;
       text-align: left;
       cursor: pointer;
-      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+      transition: background .18s ease, border-color .18s ease;
     }
 
     .bs-tab-card:hover {
@@ -313,15 +315,41 @@
     }
 
     .bs-tab-nav-action.quick-open {
+      width: auto;
+      min-width: 0;
+      flex: 1 1 0;
+      gap: 5px;
+      padding: 4px 6px;
+      margin: 0;
       background: rgba(169,233,206,.11);
       border: 1px solid rgba(169,233,206,.2);
       color: #baf2d7;
       font-weight: 700;
-      margin-bottom: 5px;
+      line-height: 1.2;
+    }
+
+    .bs-tab-quick-open-copy {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
     }
 
     .bs-tab-nav-action.quick-open:hover {
       background: rgba(169,233,206,.19);
+    }
+
+    .bs-tab-nav-action.quick-open .quick-open-count {
+      margin-left: auto;
+      flex: 0 0 auto;
+      min-width: 17px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: rgba(169,233,206,.14);
+      text-align: center;
+      font-size: 9px;
+      line-height: 14px;
     }
 
     .bs-tab-nav-action.quick-open:disabled {
@@ -393,9 +421,40 @@
     }
 
     .bs-tab-nav-footer {
-      padding-bottom: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 0 8px;
       border-bottom: 1px solid rgba(255,255,255,.1);
-      margin-bottom: 5px;
+      margin: 0 0 7px;
+    }
+
+    .bs-tab-nav-topline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .bs-tab-quick-open-group {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      min-width: 0;
+      gap: 6px;
+    }
+
+    .bs-tab-quick-open-hint {
+      display: block;
+      color: rgba(220,230,240,.58);
+      font-size: 7px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: .1px;
+    }
+
+    .bs-tab-nav-footer .bs-tab-collapse {
+      flex: 0 0 27px;
     }
 
     .bs-tab-nav-action {
@@ -691,8 +750,8 @@
 
     @media(max-width:690px) {
       .bs-tab-panel {
-        grid-template-columns: repeat(2, minmax(0,1fr));
-        width: min(425px, calc(100vw - 20px));
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+        width: min(480px, calc(100vw - 20px));
       }
 
       .bs-tab-main {
@@ -714,7 +773,7 @@
       .bs-tab-nav {
         display: flex;
         min-height: 0;
-        padding: 14px 12px 10px;
+        padding: 11px 9px 9px;
         border-right: 0;
         border-bottom: 1px solid rgba(255,255,255,.1);
       }
@@ -724,7 +783,7 @@
       }
 
       .bs-tab-profile {
-        padding-bottom: 10px;
+        padding: 0;
       }
 
       .bs-tab-main {
@@ -739,12 +798,6 @@
 
       .bs-tab-widget {
         min-height: 64px;
-      }
-    }
-
-    @media(hover:hover) {
-      .bs-tab-card:hover {
-        transform: translateX(2px);
       }
     }
 
@@ -966,20 +1019,26 @@
   panel.innerHTML = `
     <nav class="bs-tab-nav">
 
-      <div class="bs-tab-profile">
-        <button
-          class="bs-tab-collapse"
-          type="button"
-          aria-label="Collapse dashboard"
-          aria-expanded="true"
-          title="Collapse dashboard"
-        >‹</button>
-      </div>
-
       <div class="bs-tab-nav-footer">
-        <button class="bs-tab-nav-action quick-open" type="button" title="Open all tabs saved to Quick Start">
-          <span>↗</span> Quick Open <span class="quick-open-count">0</span>
-        </button>
+        <div class="bs-tab-nav-topline">
+          <div class="bs-tab-quick-open-group">
+            <button
+              class="bs-tab-collapse"
+              type="button"
+              aria-label="Collapse dashboard"
+              aria-expanded="true"
+              title="Collapse dashboard"
+              >‹</button>
+            <button class="bs-tab-nav-action quick-open" type="button" title="Open all tabs saved to Quick Start">
+              <span aria-hidden="true">↗</span>
+              <span class="bs-tab-quick-open-copy">
+                <span>Quick Open</span>
+                <span class="bs-tab-quick-open-hint">Open all with one click</span>
+              </span>
+              <span class="quick-open-count">0</span>
+            </button>
+          </div>
+        </div>
         <button class="bs-tab-nav-action new-tab" type="button">
           <span>＋</span> New tab
         </button>

@@ -15,9 +15,9 @@ async function inject(tabId: number) {
     return false;
   }
 }
-async function broadcast(type) {
+async function broadcast(type, payload = {}) {
   const tabs = await chrome.tabs.query({});
-  await Promise.all(tabs.filter(t=>Number.isInteger(t.id)).map(t=>chrome.tabs.sendMessage(t.id,{type}).catch(()=>{})));
+  await Promise.all(tabs.filter(t=>Number.isInteger(t.id)).map(t=>chrome.tabs.sendMessage(t.id,{type, ...payload}).catch(()=>{})));
 }
 async function activeTab() {
   const [tab] = await chrome.tabs.query({active:true,lastFocusedWindow:true});
@@ -188,7 +188,32 @@ chrome.tabs.onUpdated.addListener(async(tabId,info)=>{
     broadcast("REFRESH_TABBAR");broadcast("REFRESH_TOOLBAR");
   }
 });
-chrome.downloads.onCreated.addListener(()=>broadcast("REFRESH_TOOLBAR"));
-chrome.downloads.onChanged.addListener(()=>broadcast("REFRESH_TOOLBAR"));
+// Forward real download lifecycle events to each tab's Dynamic Island.
+// Progress updates are included, but the content script only animates on state transitions.
+chrome.downloads.onCreated.addListener((download) => {
+  broadcast("DOWNLOAD_ACTIVITY", { download: {
+    id: download.id,
+    filename: download.filename || download.url || "Download",
+    state: download.state,
+    bytesReceived: download.bytesReceived || 0,
+    totalBytes: download.totalBytes || 0,
+  }});
+  broadcast("REFRESH_TOOLBAR");
+});
+chrome.downloads.onChanged.addListener(async (delta) => {
+  if (Number.isInteger(delta.id)) {
+    try {
+      const [download] = await chrome.downloads.search({ id: delta.id });
+      if (download) broadcast("DOWNLOAD_ACTIVITY", { download: {
+        id: download.id,
+        filename: download.filename || download.url || "Download",
+        state: download.state,
+        bytesReceived: download.bytesReceived || 0,
+        totalBytes: download.totalBytes || 0,
+      }});
+    } catch {}
+  }
+  broadcast("REFRESH_TOOLBAR");
+});
 
 });

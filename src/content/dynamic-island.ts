@@ -6,24 +6,25 @@
   // Mark mounted only after the UI has been created successfully.
   app.dynamicIslandMounted = "mounting";
 
+  // Single source of truth for the compact island size on every page.
+  const RESTING_WIDTH = 175;
+  const RESTING_HEIGHT = 30;
+
   const style = document.createElement("style");
   style.textContent = `
     .bs-island {
-      --island-rest-width: 116px;
-      --island-rest-height: 28px;
+      --island-rest-width: ${RESTING_WIDTH}px;
+      --island-rest-height: ${RESTING_HEIGHT}px;
 
       position: fixed;
       z-index: 2147483646;
       top: 9px;
       left: 50%;
-      transform: translateX(-50%) scale(
-        var(--bs-island-scale-x, .223),
-        var(--bs-island-scale-y, .135)
-      );
+      transform: translateX(-50%);
       transform-origin: top center;
 
-      width: min(520px, max(280px, calc(100vw - 24px)));
-      height: 208px;
+      width: var(--island-rest-width);
+      height: var(--island-rest-height);
       min-width: 0;
 
       overflow: hidden;
@@ -42,7 +43,8 @@
       font: 12px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 
       transition:
-        transform .42s cubic-bezier(.22,1,.36,1),
+        width .42s cubic-bezier(.22,1,.36,1),
+        height .42s cubic-bezier(.22,1,.36,1),
         border-radius .32s ease,
         border-color .25s ease;
 
@@ -61,7 +63,6 @@
 
     /* Expanded Dynamic Island */
     .bs-island.expanded {
-      transform: translateX(-50%) scale(1,1);
       border-radius: 27px;
       border-color: rgba(255,255,255,.12);
     }
@@ -113,22 +114,85 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 10px;
+      padding: 0 14px;
       pointer-events: none;
       opacity: 1;
       transition: opacity .18s;
     }
 
-    .bs-island.expanded .bs-island-main {
-      opacity: 0;
-    }
+    .bs-island.expanded .bs-island-main { opacity: 0; }
 
-    .bs-island-hint {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: #777;
+    .bs-island-activity {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+      color: #eaf7ff;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
+    .bs-island-clock {
+      color: rgba(255,255,255,.92);
+      font: 600 12px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      letter-spacing: .55px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bs-island-activity-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .bs-island-activity-icon {
+      display: none;
+      width: 15px;
+      height: 15px;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      color: #a9e8ff;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .bs-island.has-download-activity .bs-island-download-icon { display: inline-flex; }
+    .bs-island.has-timer-activity .bs-island-timer-icon { display: inline-flex; }
+    .bs-island-download-ring {
+      --download-progress: 0deg;
+      display: grid;
+      place-items: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: conic-gradient(#62d5ff, #8b7cff, #62d5ff var(--download-progress), #343746 var(--download-progress));
+      animation: bs-download-ring 1.5s linear infinite;
+    }
+    .bs-island-download-ring::after {
+      content: "↓";
+      display: grid;
+      place-items: center;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #08090d;
+      color: #a9e8ff;
+      font-size: 10px;
+      line-height: 1;
+    }
+    .bs-island-timer-icon { color: #ffbd70; }
+    .bs-island.has-timer-activity .bs-island-timer-icon { animation: bs-timer-tick 1.8s ease-in-out infinite; }
+    .bs-island.download-complete .bs-island-download-ring {
+      background: #48d597;
+      animation: bs-download-success .5s ease both;
+    }
+    .bs-island.download-complete .bs-island-download-ring::after { content: "✓"; color: #55e3a4; }
+    .bs-island.download-burst .bs-island-download-ring { animation: bs-download-pulse .55s ease-in-out infinite alternate, bs-download-ring 1.5s linear infinite; }
+    .bs-island.download-burst .bs-island-activity { gap: 12px; }
+    @keyframes bs-timer-tick { 50% { transform: scale(1.12); filter: drop-shadow(0 0 4px #ffbd7080); } }
+    @keyframes bs-download-ring { to { filter: hue-rotate(55deg); } }
+    @keyframes bs-download-pulse { from { transform: scale(.88); } to { transform: scale(1.12); } }
+    @keyframes bs-download-success { 50% { transform: scale(1.2); } }
 
     .bs-island-toolbar {
       display: flex;
@@ -857,7 +921,7 @@
   island.hidden = true;
   island.setAttribute("aria-label", "Browser Space Dynamic Island");
   island.innerHTML = `
-    <div class="bs-island-main" aria-hidden="true"><i class="bs-island-hint"></i><i class="bs-island-hint"></i></div>
+    <div class="bs-island-main" aria-hidden="true"><div class="bs-island-activity"><time class="bs-island-clock" id="bsIslandClock">00:00</time><div class="bs-island-activity-icons"><span class="bs-island-activity-icon bs-island-download-icon"><span class="bs-island-download-ring"></span></span><span class="bs-island-activity-icon bs-island-timer-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M12 14l3-3"/><circle cx="12" cy="14" r="8"/><path d="M17.5 5.5 19 4"/></svg></span></div></div></div>
     <div class="bs-island-inner"><div class="bs-island-content">
       <div class="bs-island-toolbar">
         <div class="bs-island-brand"><div class="bs-island-meta"><div class="bs-island-title">Browser Space</div><div class="bs-island-domain">Ready</div></div></div>
@@ -1013,26 +1077,15 @@
     island.classList.toggle("expanded", expanded);
     island.setAttribute("aria-expanded", String(expanded));
 
-    const expandedWidth = Math.min(520, Math.max(280, window.innerWidth - 24));
-
-    const expandedHeight = 208;
-
-    // Resting Dynamic Island dimensions
-    const restingWidth = 150;
-    const restingHeight = 20;
-
-    island.style.width = `${expandedWidth}px`;
-    island.style.height = `${expandedHeight}px`;
-
-    island.style.setProperty(
-      "--bs-island-scale-x",
-      String(restingWidth / expandedWidth),
-    );
-
-    island.style.setProperty(
-      "--bs-island-scale-y",
-      String(restingHeight / expandedHeight),
-    );
+    if (expanded) {
+      const expandedWidth = Math.min(520, Math.max(280, window.innerWidth - 24));
+      island.style.width = `${expandedWidth}px`;
+      island.style.height = "208px";
+    } else {
+      island.style.width = `${RESTING_WIDTH}px`;
+      island.style.height = `${RESTING_HEIGHT}px`;
+      updateActivityWidth();
+    }
 
     if (expanded) {
       cancelCollapse();
@@ -1042,17 +1095,108 @@
   // Initialize the compact visual size before the first pointer interaction.
   setExpanded(false);
 
+  // Download activity is deliberately independent from the normal expanded state.
+  // This lets a download briefly animate the resting island without opening its toolbar.
+  const downloadActivity = new Map();
+  let downloadBurstTimer = null;
+  let downloadCompleteTimer = null;
+  let downloadLastState = new Map();
+
+  function setActivityRestingSize() {
+    if (expanded) return;
+    island.style.width = `${RESTING_WIDTH}px`;
+    island.style.height = `${RESTING_HEIGHT}px`;
+  }
+
+  function updateActivityWidth() {
+    if (expanded) return;
+    const activeCount = Number(island.classList.contains("has-download-activity")) + Number(island.classList.contains("has-timer-activity"));
+    // Keep the standard resting width; grow only when the active icon row needs more room.
+    const requiredWidth = 88 + (activeCount * 27);
+    island.style.width = `${Math.max(RESTING_WIDTH, Math.min(250, requiredWidth))}px`;
+  }
+
+  function renderDownloadActivity() {
+    const count = downloadActivity.size;
+    const complete = count === 0 && island.classList.contains("download-complete");
+    island.classList.toggle("has-download-activity", count > 0 || complete);
+    const ring = $(".bs-island-download-ring");
+    if (count > 0) {
+      const items = [...downloadActivity.values()];
+      const total = items.reduce((sum, item) => sum + (item.totalBytes || 0), 0);
+      const received = items.reduce((sum, item) => sum + (item.bytesReceived || 0), 0);
+      const progress = total > 0 ? Math.max(0, Math.min(360, received / total * 360)) : 0;
+      ring.style.setProperty("--download-progress", `${progress}deg`);
+    }
+    updateActivityWidth();
+  }
+
+  function showDownloadBurst() {
+    if (expanded || island.hidden) return;
+    clearTimeout(downloadBurstTimer);
+    clearTimeout(downloadCompleteTimer);
+    island.classList.remove("download-complete");
+    island.classList.add("download-burst");
+    island.style.width = `${RESTING_WIDTH}px`;
+    island.style.height = `${RESTING_HEIGHT + 3}px`;
+    downloadBurstTimer = setTimeout(() => {
+      island.classList.remove("download-burst");
+      setActivityRestingSize();
+    }, reducedMotion.matches ? 0 : 1250);
+  }
+
+  function handleDownloadActivity(download) {
+    if (!download || !Number.isInteger(download.id)) return;
+    const previous = downloadLastState.get(download.id);
+    // Ignore delayed progress snapshots that arrive after the completion event.
+    if (previous === "complete" && download.state !== "complete") return;
+    downloadLastState.set(download.id, download.state);
+    if (downloadLastState.size > 200) {
+      const oldestId = downloadLastState.keys().next().value;
+      downloadLastState.delete(oldestId);
+    }
+
+    if (download.state === "in_progress" || download.state === "interrupted") {
+      if (download.state === "in_progress") {
+        downloadActivity.set(download.id, download);
+        if (previous !== "in_progress") showDownloadBurst();
+      } else {
+        downloadActivity.delete(download.id);
+      }
+      island.classList.remove("download-complete");
+      renderDownloadActivity();
+      return;
+    }
+
+    if (download.state === "complete") {
+      downloadActivity.delete(download.id);
+      if (previous === "in_progress" || previous === undefined) {
+        if (downloadActivity.size === 0) {
+          clearTimeout(downloadBurstTimer);
+          island.classList.remove("download-burst");
+          island.classList.add("download-complete");
+          renderDownloadActivity();
+          clearTimeout(downloadCompleteTimer);
+          downloadCompleteTimer = setTimeout(() => {
+            island.classList.remove("download-complete", "has-download-activity");
+            renderDownloadActivity();
+            setActivityRestingSize();
+          }, reducedMotion.matches ? 500 : 1100);
+        } else {
+          renderDownloadActivity();
+        }
+      } else {
+        renderDownloadActivity();
+      }
+    }
+  }
+
   function measure() {
     // Deliberately fixed dimensions: content must scroll inside the pager, never resize the island.
     if (!expanded) return;
     const expandedWidth = Math.min(520, Math.max(280, window.innerWidth - 24));
     island.style.width = `${expandedWidth}px`;
     island.style.height = "208px";
-    island.style.setProperty(
-      "--bs-island-scale-x",
-      String(150 / expandedWidth),
-    );
-    island.style.setProperty("--bs-island-scale-y", String(20 / 208));
   }
   function cancelCollapse() {
     clearTimeout(collapseTimer);
@@ -1293,6 +1437,20 @@
     swipeStartX = null;
   });
 
+  // Always-visible local clock in 24-hour format; update only when the displayed minute changes.
+  const islandClock = $("#bsIslandClock");
+  let lastClockText = "";
+  function renderIslandClock() {
+    const now = new Date();
+    const value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    if (value !== lastClockText) {
+      islandClock.textContent = value;
+      lastClockText = value;
+    }
+  }
+  renderIslandClock();
+  const clockInterval = setInterval(renderIslandClock, 1000);
+
   let timerRemaining = 25 * 60;
   let timerRunning = false;
   let timerInterval = null;
@@ -1300,6 +1458,8 @@
   function renderTimer() {
     timerDisplay.textContent = `${String(Math.floor(timerRemaining / 60)).padStart(2, "0")}:${String(timerRemaining % 60).padStart(2, "0")}`;
     $('[data-timer="toggle"]').textContent = timerRunning ? "Pause" : "Start";
+    island.classList.toggle("has-timer-activity", timerRunning);
+    updateActivityWidth();
   }
   $('[data-timer="toggle"]').addEventListener("click", () => {
     timerRunning = !timerRunning;
@@ -1604,6 +1764,7 @@
   app.on("ready", syncVisibility);
   app.on("settings", syncVisibility);
   app.on("island:refresh", refresh);
+  app.on("island:download", handleDownloadActivity);
   if (app.state?.settings) syncVisibility();
   const musicPoll = setInterval(() => {
     if (!island.hidden && (expanded || document.visibilityState === "visible"))
@@ -1617,7 +1778,10 @@
     () => {
       cancelCollapse();
       clearTimeout(feedbackTimer);
+      clearTimeout(downloadBurstTimer);
+      clearTimeout(downloadCompleteTimer);
       clearInterval(musicPoll);
+      clearInterval(clockInterval);
       clearInterval(timerInterval);
       if (glowFrame !== null) cancelAnimationFrame(glowFrame);
       glowId += 1;
